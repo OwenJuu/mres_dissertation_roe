@@ -22,7 +22,7 @@ library(OneSampleMR)
 library(ivreg2r)
 
 #Change this to the Data folder's directory C:/.../Data
-setwd("C:/Users/tp01040/Downloads/msc-dissertation-roe/Data")
+setwd("C:/Users/tp01040/Downloads/mres_dissertation_roe/Data")
 
 # Compile raw data (run only once)
 usoc_convert(

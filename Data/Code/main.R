@@ -72,7 +72,7 @@ rm(list = setdiff(ls(), c("usoc","usoc_clean", "usoc_working",
                           "mw_cpi", "regional_hep", "regional_unemp"))) 
 gc()
 
-source("Code/1_sample_selection.R")
+source("Code/1_sample_selection_optimised.R")
 source("Code/2_simple_model.R")
 source("Code/plots.R")
 source("Code/3_robustness.R")

@@ -15,7 +15,8 @@ runicount   <- read_regional("uniperpop",   "runicount")
 rKaitz      <- read_regional("rKaitz",      "rKaitz")
 runemp_avg <- read_excel("External Data/regional.xlsx", sheet = "unemp_avg")
 rearn_avg  <- read_excel("External Data/regional.xlsx", sheet = "earn_avg")
-CPI        <- read_excel("External Data/regional.xlsx", sheet = "CPI")
+CPI        <- read_excel("External Data/regional.xlsx", sheet = "CPI")%>%
+  dplyr::select(year, CPI) 
 
 ## Function to add macro regional variable at age X into the dataset
 add_variable_at_age <- function(data, lookup, year = "year", region = "region", new_name) {

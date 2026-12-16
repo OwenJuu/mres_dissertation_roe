@@ -2,11 +2,12 @@
 install.packages("devtools", type = "win.binary")
 devtools::install_github("wklimowicz/tidyusoc")
 
-install.packages(c("readxl", "patchwork", "tidyverse", "tidyusoc", "dplyr", 
+install.packages(c("readr", "readxl", "patchwork", "tidyverse", "tidyusoc", "dplyr", 
                    "stringr", "plm", "fixest", "tsibble", "splines", 
                    "MASS", "OneSampleMR"))
 
 #Install the following packages if missing:
+library(readr)
 library(readxl)
 library(patchwork)
 library(tidyverse)
@@ -60,17 +61,16 @@ usoc <- usoc_compile(
   extra_mappings = custom_mappings
 )
 
+# Clean data (run only when adding new variables to save compile time)
+source("Code/0_data_cleaning.R")
+
+write_csv(usoc_clean, "C:/Users/tp01040/Downloads/mres_dissertation_roe/Data/usoc_clean.csv")
+
 #Removing everything except for the OG "usoc" dataset
 rm(list = setdiff(ls(), c("usoc", "usoc_clean"))) 
 gc()
 
-# Clean data (run only when adding new variables to save compile time)
-source("Code/0_data_cleaning.R")
-
-#Removing everything except for the OG "usoc" dataset, and freeing some memory
-rm(list = setdiff(ls(), c("usoc","usoc_clean", "usoc_working", 
-                          "mw_cpi", "regional_hep", "regional_unemp"))) 
-gc()
+usoc_clean <- read_csv("C:/Users/tp01040/Downloads/mres_dissertation_roe/Data/usoc_clean.csv")
 
 source("Code/1_sample_selection_optimised.R")
 source("Code/2_simple_model.R")

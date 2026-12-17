@@ -21,6 +21,7 @@ library(splines)
 library(MASS)
 library(OneSampleMR)
 library(ivreg2r)
+library(parallel)
 
 #Change this to the Data folder's directory C:/.../Data
 setwd("C:/Users/tp01040/Downloads/mres_dissertation_roe/Data")

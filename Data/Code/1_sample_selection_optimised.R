@@ -95,7 +95,9 @@ usoc_full <- usoc_temp %>%
   group_by(pidp) %>%
   mutate(
     lwage = log(fimnlabgrs_dv/CPI*100),
-    hbachfee18_real = (home_bachfee/CPI18*100)
+    hbachfee18_real = (home_bachfee/CPI18*100),
+    OtherDip_exclude = ifelse(hiqual == "OtherDip", 1, 0),
+    OtherQual_exclude = ifelse(hiqual == "OtherQual", 1, 0)
   )%>%
   dplyr::select(pidp, year, age, birth_year, region, region16, region18, region22,
                 year16, year18, year22, runicount16, runemp16_raw, runemp18_raw, 
@@ -103,7 +105,7 @@ usoc_full <- usoc_temp %>%
                 runemp_current, rearn16_raw, rearn18_raw, rearn22_raw, 
                 rearn16_devi, rearn18_devi, rearn22_devi, 
                 rearn_current, runemp16_avg, rearn16_avg, rKaitz, lwage, 
-                hiqual, GCSE, ALevel, VOC, Bachelor, HigherDeg, OtherDip, expyrs, 
+                hiqual, GCSE, ALevel, VOC, Bachelor, HigherDeg, OtherDip_exclude, expyrs, 
                 expyrs2, Kaitz, ability, hbachfee18_real, numSib, 
                 PGLoan2016, race, sex, momeduc, isWorkingFT) %>%
   

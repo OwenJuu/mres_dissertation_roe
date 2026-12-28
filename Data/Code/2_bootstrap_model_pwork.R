@@ -1,7 +1,8 @@
-#NOTE: Parameters to change when doing actual study
-# -NBoot: use 500 instead of 100
+#NOTE TO SELF: Parameters to change when doing actual study
+# - NBoot: use 500 instead of 100
 # - The file name "cf_results_rKaitz_test100.rds" in section 11.
 # - length.out = 20 in grid_w  <- seq(min(d$rKaitz), max(d$rKaitz), length.out = 20) to 40 maybe?
+# - Uncomment some code if want to include year FE, and add "year_levels", "n_year" into clusterExport
 
 # ---- 1. Data preparation ----
 rm(list = setdiff(ls(), c("usoc_complete")))
@@ -13,6 +14,8 @@ post2010 <- usoc_complete %>%
 d <- as.data.frame(post2010)
 d$sqrt_expyrs  <- sqrt(d$expyrs)
 d$birth_year_f <- factor(d$birth_year)
+#d$year_f <- factor(d$year)
+
 
 endo_bin <- c("ALevel", "VOC", "Bachelor", "HigherDeg")   # binary endogenous (probit first stage)
 endo_all <- c(endo_bin, "sqrt_expyrs")                    # all endogenous (sqrt_expyrs uses OLS)
@@ -28,6 +31,11 @@ d <- d[complete.cases(d[, vars]), ]
 d$birth_year_f <- droplevels(d$birth_year_f)
 cohort_levels  <- levels(d$birth_year_f)
 n_cohort       <- nlevels(d$birth_year_f)
+
+# IF year FE is added, then drop the comment
+#d$year_f       <- droplevels(factor(d$year_f))
+#year_levels    <- levels(d$year_f)
+#n_year         <- nlevels(d$year_f)
 
 # spline basis columns B1..B4 on regional Kaitz, computed once on the full sample
 bcols <- paste0("B", 1:4)
@@ -48,6 +56,10 @@ cf_fit <- function(dat) {
   if (nlevels(droplevels(dat$birth_year_f)) != n_cohort)
     stop("cohort missing in this draw")
   dat$birth_year_f <- factor(dat$birth_year_f, levels = cohort_levels)
+  
+  #if (nlevels(droplevels(dat$year_f)) != n_year)
+    #stop("year missing in this draw")
+  #dat$year_f <- factor(dat$year_f, levels = year_levels)
   
   # Stage 1, probit: generalised residuals for the binary endogenous variables
   for (v in endo_bin) {
@@ -122,7 +134,7 @@ boot_one <- function(idx) {
 }
 
 # ---- 8. Start the cluster and export objects to the workers ----
-n_cores <- max(1, detectCores() - 1)
+n_cores <- 7
 cl <- makeCluster(n_cores)
 clusterEvalQ(cl, library(splines))
 clusterExport(cl, c("d", "cf_fit", "ape_grid", "boot_one", "rhs1", "rhs2",

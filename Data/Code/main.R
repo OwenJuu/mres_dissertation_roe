@@ -26,14 +26,13 @@ library(parallel)
 #Change this to the Data folder's directory C:/.../Data
 setwd("C:/Users/tp01040/Downloads/mres_dissertation_roe/Data")
 
-# Compile raw data (run only once)
+# Compile raw data (run only when adding new variables/data to save compile time)
 usoc_convert(
   usoc_directory = "UKDA-6614-spss/spss/spss28",
   new_directory = "rds",
   filter_files = "indresp",
 )
 
-# Compile merged data
 rm(list = ls())
 
 custom_mappings <- function(cols) {
@@ -62,9 +61,8 @@ usoc <- usoc_compile(
   extra_mappings = custom_mappings
 )
 
-# Clean data (run only when adding new variables to save compile time)
+# Clean data (run only when adding new variables/data to save compile time)
 source("Code/0_data_cleaning.R")
-
 write_csv(usoc_clean, "C:/Users/tp01040/Downloads/mres_dissertation_roe/Data/usoc_clean.csv")
 
 #Removing everything except for the OG "usoc" dataset
@@ -74,7 +72,9 @@ gc()
 usoc_clean <- read_csv("C:/Users/tp01040/Downloads/mres_dissertation_roe/Data/usoc_clean.csv")
 
 source("Code/1_sample_selection_optimised.R")
-source("Code/2_simple_model.R")
+source("Code/2_bootstrap_model_lwage.R") # Cohort FE, no year FE
+source("Code/2_bootstrap_model_lwage_yearfe.R") #YEar FE, no cohort FE
+source("Code/2_bootstrap_model_lwage_pwork.R")
 source("Code/plots.R")
 source("Code/3_robustness.R")
 

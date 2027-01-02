@@ -1,3 +1,6 @@
+usoc_working_complete <- usoc_full %>%
+  filter(isWorkingFT == 1)
+
 # SIMPLE LINEAR
 simple_linear <- feols(
   lwage ~  GCSE + ALevel + VOC + Bachelor + HigherDeg + sqrt(expyrs) 

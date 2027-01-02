@@ -54,7 +54,7 @@ rKaitz <- read_excel("External Data/regional.xlsx", sheet = "rKaitz") %>%
     values_to = "rKaitz"
   )
 
-usoc_working <- usoc_clean %>%
+usoc_complete <- usoc_clean %>%
   # Instrument: Raw regional unemployment at 16
   left_join(runemp_raw, by = c("year16" = "year", "region16" = "region")) %>%
   dplyr::rename(runemp16_raw = runemp_raw) %>%
@@ -165,7 +165,7 @@ usoc_working$Kaitz <- mw_cpi$Kaitz[match(usoc_working$year, mw_cpi$year)]
 
 
 # FINAL DATASET
-usoc_working <- usoc_working %>%
+usoc_complete <- usoc_working %>%
   mutate(
     lwage = log(fimnlabgrs_dv/CPI*100),
     hbachfee18_real = (home_bachfee/CPI18*100),

@@ -2,11 +2,12 @@
 install.packages("devtools", type = "win.binary")
 devtools::install_github("wklimowicz/tidyusoc")
 
-install.packages(c("readxl", "patchwork", "tidyverse", "tidyusoc", "dplyr", 
+install.packages(c("readr", "readxl", "patchwork", "tidyverse", "tidyusoc", "dplyr", 
                    "stringr", "plm", "fixest", "tsibble", "splines", 
                    "MASS", "OneSampleMR"))
 
 #Install the following packages if missing:
+library(readr)
 library(readxl)
 library(patchwork)
 library(tidyverse)
@@ -20,18 +21,18 @@ library(splines)
 library(MASS)
 library(OneSampleMR)
 library(ivreg2r)
+library(parallel)
 
 #Change this to the Data folder's directory C:/.../Data
 setwd("C:/Users/tp01040/Downloads/mres_dissertation_roe/Data")
 
-# Compile raw data (run only once)
+# Compile raw data (run only when adding new variables/data to save compile time)
 usoc_convert(
   usoc_directory = "UKDA-6614-spss/spss/spss28",
   new_directory = "rds",
   filter_files = "indresp",
 )
 
-# Compile merged data
 rm(list = ls())
 
 custom_mappings <- function(cols) {
@@ -60,20 +61,20 @@ usoc <- usoc_compile(
   extra_mappings = custom_mappings
 )
 
+# Clean data (run only when adding new variables/data to save compile time)
+source("Code/0_data_cleaning.R")
+write_csv(usoc_clean, "C:/Users/tp01040/Downloads/mres_dissertation_roe/Data/usoc_clean.csv")
+
 #Removing everything except for the OG "usoc" dataset
 rm(list = setdiff(ls(), c("usoc", "usoc_clean"))) 
 gc()
 
-# Clean data (run only when adding new variables to save compile time)
-source("Code/0_data_cleaning.R")
+usoc_clean <- read_csv("C:/Users/tp01040/Downloads/mres_dissertation_roe/Data/usoc_clean.csv")
 
-#Removing everything except for the OG "usoc" dataset, and freeing some memory
-rm(list = setdiff(ls(), c("usoc","usoc_clean", "usoc_working", 
-                          "mw_cpi", "regional_hep", "regional_unemp"))) 
-gc()
-
-source("Code/1_sample_selection.R")
-source("Code/2_simple_model.R")
+source("Code/1_sample_selection_optimised.R")
+source("Code/2_bootstrap_model_lwage.R") # Cohort FE, no year FE
+source("Code/2_bootstrap_model_lwage_yearfe.R") #YEar FE, no cohort FE
+source("Code/2_bootstrap_model_lwage_pwork.R")
 source("Code/plots.R")
 source("Code/3_robustness.R")
 
